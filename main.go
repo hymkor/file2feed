@@ -65,7 +65,12 @@ func mains(args []string) error {
 	index := list[0]
 	articles := list[1:]
 	sort.Slice(articles, func(i, j int) bool {
-		return articles[i].stamp.After(articles[j].stamp)
+		if articles[i].stamp.After(articles[j].stamp) {
+			return true
+		} else if articles[i].stamp.Before(articles[j].stamp) {
+			return false
+		}
+		return articles[i].name > articles[j].name
 	})
 
 	title, desc, err := titleAndDesc(index.path)
