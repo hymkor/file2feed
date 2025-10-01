@@ -41,7 +41,7 @@ func titleAndDesc(fname string) (title, desc string, err error) {
 
 func mains(args []string) error {
 	if len(args) < 2 {
-		return fmt.Errorf("Usage: %s URL index-html {article-htmls...}", os.Args[0])
+		return fmt.Errorf("Usage: %s URL INDEX-PATH {ARTICLE-PATH...}", os.Args[0])
 	}
 	baseUrl := args[0]
 	args = args[1:]
