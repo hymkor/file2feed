@@ -2,6 +2,7 @@ package main
 
 import (
 	"encoding/xml"
+	"flag"
 	"fmt"
 	"io"
 	"net/url"
@@ -13,7 +14,13 @@ import (
 	"time"
 
 	"github.com/gorilla/feeds"
+
+	"github.com/hymkor/struct2flag"
 )
+
+type Application struct {
+	N int `flag:"n,count of articles"`
+}
 
 type Html struct {
 	Title string `xml:"head>title"`
@@ -75,7 +82,13 @@ func readHtml(fname string) (*Html, error) {
 	return html, err
 }
 
-func run(args []string) error {
+func New() *Application {
+	return &Application{
+		N: 5,
+	}
+}
+
+func (app *Application) Run(args []string) error {
 	if len(args) < 2 {
 		return fmt.Errorf("Usage: %s URL INDEX-PATH {ARTICLE-PATH...}", os.Args[0])
 	}
@@ -114,9 +127,8 @@ func run(args []string) error {
 		}
 		return articles[i].name > articles[j].name
 	})
-	const N = 10
-	if len(articles) > N {
-		articles = articles[:N]
+	if len(articles) > app.N {
+		articles = articles[:app.N]
 	}
 
 	info, err := readHtml(index.path)
@@ -155,7 +167,10 @@ func run(args []string) error {
 }
 
 func main() {
-	if err := run(os.Args[1:]); err != nil {
+	app := New()
+	struct2flag.BindDefault(app)
+	flag.Parse()
+	if err := app.Run(flag.Args()); err != nil {
 		fmt.Fprintln(os.Stderr, err.Error())
 		os.Exit(1)
 	}
