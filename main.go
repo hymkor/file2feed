@@ -19,7 +19,8 @@ import (
 )
 
 type Application struct {
-	N int `flag:"n,count of articles"`
+	N int    `flag:"n,count of articles"`
+	O string `flag:"o,filename to output"`
 }
 
 type Html struct {
@@ -162,7 +163,16 @@ func (app *Application) Run(args []string) error {
 	if err != nil {
 		return err
 	}
-	fmt.Fprintln(os.Stdout, rss)
+	var w io.Writer = os.Stdout
+	if app.O != "" {
+		fd, err := os.Create(app.O)
+		if err != nil {
+			return err
+		}
+		defer fd.Close()
+		w = fd
+	}
+	fmt.Fprintln(w, rss)
 	return nil
 }
 
